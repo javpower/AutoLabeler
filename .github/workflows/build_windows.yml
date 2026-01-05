@@ -12,10 +12,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4  # 升级到 v4
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5 # 升级到 v5
       with:
         python-version: '3.10'
 
@@ -25,14 +25,16 @@ jobs:
         pip install -r requirements.txt
 
     - name: Build with PyInstaller
-      # --noconsole: 不显示黑色控制台窗口
-      # --onefile: 打包成单个 exe 文件
-      # --collect-all: 强制收集 opencv 的动态库，防止运行报错
+      # --noconfirm: 不询问覆盖
+      # --onefile: 单文件模式
+      # --windowed: 无黑框模式
+      # --hidden-import: 强制引入可能丢失的模块
       run: |
-        pyinstaller --noconfirm --onefile --windowed --name "AutoLabeler" --collect-all opencv_contrib_python_headless src/main.py
+        pyinstaller --noconfirm --onefile --windowed --name "AutoLabeler" --hidden-import=cv2 --collect-all cv2 src/main.py
 
     - name: Upload Artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4 # 必须升级到 v4，否则会报错
       with:
         name: AutoLabeler-Windows
         path: dist/AutoLabeler.exe
+        compression-level: 0 # v4 新增选项，0代表不额外压缩，速度最快
